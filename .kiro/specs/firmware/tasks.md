@@ -7,7 +7,7 @@ Build with `firmware/build.ps1`, flash with `firmware/flash.ps1`, watch the log 
   - On the board: LED blinks twice a second, the log shows `found 0x3C (OLED)` and `found 0x18 (MPRLS)`, blowing makes `d=` positive and sipping makes it negative, touching A0 to G logs `[input] BIG down`
   - _Requirements: 9.1_
 
-- [ ] 2. Make the board a USB keyboard
+- [-] 2. Make the board a USB keyboard
   - Create `firmware/tools/patch-hid-keyboard.ps1` that applies the three HID changes in design.md and adds the `DITDAH_KEYBOARD_PATCH` marker; make `build.ps1` stop with a clear message when the marker is missing
   - Create `usb_reconnect.c` (PA12 low for 10 ms) and call it in `USER CODE BEGIN SysInit`
   - Create `keyboard.c` with the queue and the US character map from design.md

@@ -9,7 +9,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - `npm run build` and `npm test` both pass
   - _Requirements: 11.1_
 
-- [ ] 2. Write the pure text functions
+- [x] 2. Write the pure text functions
   - Create `studio/lib/text-edit.ts` with `applyOutput`, `currentLine`, `currentWord`, `acceptSuggestion`, `elementsSaved`, `newLine` exactly as in design.md
   - Create `studio/test/text-edit.test.ts` covering every row of the design table
   - _Requirements: 1.4, 4.4, 4.6_
