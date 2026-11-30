@@ -37,7 +37,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - In device mode the spacebar types a normal space and the decoder is off; F13 accepts in both modes; F13 in spacebar mode switches to device mode with a status message
   - _Requirements: 2.1–2.4_
 
-- [ ] 7. Deploy the basics
+- [x] 7. Deploy the basics
   - Push and check the Vercel deployment (root directory `studio`)
   - Manual check on the live URL: spacebar typing and Speak work
   - _Requirements: 11.1–11.3_
