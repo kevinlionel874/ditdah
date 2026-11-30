@@ -4,7 +4,7 @@
  * Implements the same state machine as decoder/c/morse_decoder.c.
  * See .kiro/specs/decoder/design.md for the timing rules.
  */
-import { lookup } from "./morse-table.js";
+import { lookup } from "./morse-table";
 
 export type Key = "single" | "dit" | "dah";
 export type Mode = "single" | "dual";

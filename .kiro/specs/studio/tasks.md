@@ -19,7 +19,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Tests in `studio/test/settings.test.ts` and `studio/test/phrases.test.ts`
   - _Requirements: 6.1, 6.2, 7.1, 7.2, 7.3_
 
-- [ ] 4. Build the composer with spacebar Morse
+- [x] 4. Build the composer with spacebar Morse
   - Create `studio/lib/use-morse-key.ts`, `studio/lib/sidetone.ts` and `studio/components/Composer.tsx` as in design.md
   - The Studio page shows the text, the live pattern and a status line; holding the spacebar types letters
   - Ignore key repeat; release the key on window blur; tick every 15 ms

@@ -4,7 +4,7 @@
  * The MORSE table must match spec/gen-vectors.mjs exactly.
  * Both the TypeScript and C decoders use the same alphabet.
  */
-import type { Output } from "./morse-decoder.js";
+import type { Output } from "./morse-decoder";
 
 /** International Morse: character → dot/dash pattern. */
 export const MORSE: Record<string, string> = {
