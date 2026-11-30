@@ -66,19 +66,41 @@ describe("POST /api/suggest", () => {
     fetchMock.mockRejectedValue(new DOMException("timed out", "TimeoutError"));
     const body = await (await POST(req({ text: "i need " }))).json();
     expect(body.source).toBe("fallback");
+    expect(body.reason).toBe("timeout");
     expect(body.phrases).toEqual(["help please", "water please"]);
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+    expect((await (await POST(req({ text: "a" }))).json()).reason).toBe("network");
   });
 
-  it("falls back on a non-OK status", async () => {
-    fetchMock.mockResolvedValue(new Response("boom", { status: 500 }));
-    expect((await (await POST(req({ text: "a" }))).json()).source).toBe("fallback");
+  it("falls back on a non-OK status and says which", async () => {
+    fetchMock.mockResolvedValue(new Response("boom", { status: 401 }));
+    expect(await (await POST(req({ text: "a" }))).json()).toMatchObject({ source: "fallback", reason: "http-401" });
   });
 
   it("falls back on a reply that is not the expected JSON", async () => {
     fetchMock.mockResolvedValue(aiReply("I think you mean hello"));
-    expect((await (await POST(req({ text: "h" }))).json()).source).toBe("fallback");
+    expect(await (await POST(req({ text: "h" }))).json()).toMatchObject({ source: "fallback", reason: "unusable-reply" });
     fetchMock.mockResolvedValue(new Response("not json"));
-    expect((await (await POST(req({ text: "h" }))).json()).source).toBe("fallback");
+    expect((await (await POST(req({ text: "h" }))).json()).reason).toBe("unusable-reply");
+  });
+
+  it("falls back when a reasoning model spends every token thinking", async () => {
+    fetchMock.mockResolvedValue(
+      Response.json({ choices: [{ message: { content: null, reasoning_content: "We need..." }, finish_reason: "length" }] }),
+    );
+    expect(await (await POST(req({ text: "h" }))).json()).toMatchObject({ source: "fallback", reason: "unusable-reply" });
+  });
+
+  it("ignores spaces and quotes pasted around the settings", async () => {
+    vi.stubEnv("AI_API_KEY", ' "secret-key" ');
+    vi.stubEnv("AI_BASE_URL", "'https://ai.example/v1'\n");
+    vi.stubEnv("AI_MODEL", " test-model ");
+    fetchMock.mockResolvedValue(aiReply('{"words":["hello"],"phrases":[]}'));
+    expect((await (await POST(req({ text: "hel" }))).json()).source).toBe("ai");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://ai.example/v1/chat/completions");
+    expect(init.headers.Authorization).toBe("Bearer secret-key");
+    expect(JSON.parse(init.body).model).toBe("test-model");
   });
 
   it.each(ENV)("uses the fallback without calling the AI when %s is missing", async (name) => {
@@ -86,6 +108,7 @@ describe("POST /api/suggest", () => {
     const res = await POST(req({ text: "he" }));
     const body = await res.json();
     expect(body.source).toBe("fallback");
+    expect(body.reason).toBe("not-configured");
     expect(body.words).toHaveLength(3);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -117,6 +140,7 @@ describe("POST /api/suggest", () => {
     expect(over.headers.get("Cache-Control")).toBe("no-store");
     const body = await over.json();
     expect(body.source).toBe("fallback");
+    expect(body.reason).toBe("rate-limited");
     expect(body.words.length).toBeGreaterThan(0);
     expect(fetchMock).not.toHaveBeenCalled();
 

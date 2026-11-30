@@ -17,7 +17,7 @@ const WORD_PATTERN = /^[a-z0-9']{1,40}$/;
 
 const SYSTEM_PROMPT =
   "You help a person who types very slowly using Morse code (an AAC user). " +
-  'Given their text, return JSON only: {"words": [3 likely completions of the last, unfinished word], ' +
+  'Given their text, return JSON only: {"words": [3 likely whole words that start with the last, unfinished word], ' +
   '"phrases": [2 short phrases, under 6 words, that could come next]}. Lowercase. No explanations.';
 
 /** The chat messages for the AI call. */

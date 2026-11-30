@@ -24,18 +24,41 @@ function clientIp(request: Request): string {
 
 type Source = "ai" | "fallback";
 
-function respond(body: Suggestions & { source: Source }): Response {
+/**
+ * Why the built-in list was used, sent with every fallback so a broken setup can be
+ * diagnosed from the outside. It never contains the text or the key.
+ * "unusable-reply" includes a reasoning model that spent max_tokens thinking.
+ */
+type FallbackReason = "not-configured" | "rate-limited" | "timeout" | "network" | `http-${number}` | "unusable-reply";
+
+function respond(body: Suggestions & { source: Source; reason?: FallbackReason }): Response {
   return Response.json(body, { headers: HEADERS });
 }
 
-function fallbackResponse(text: string): Response {
-  return respond({ ...fallbackSuggest(text), source: "fallback" });
+function fallbackResponse(text: string, reason: FallbackReason): Response {
+  return respond({ ...fallbackSuggest(text), source: "fallback", reason });
 }
 
-/** Ask the AI for suggestions. Returns null when the call fails or the reply is unusable. */
-async function askAi(text: string, apiKey: string, baseUrl: string, model: string): Promise<Suggestions | null> {
+/** An environment variable without the spaces or quotes a paste can leave around it. */
+function readEnv(name: string): string {
+  return (process.env[name] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2");
+}
+
+function isTimeout(error: unknown): boolean {
+  return error instanceof Error && error.name === "TimeoutError";
+}
+
+/** Ask the AI for suggestions. Returns why it failed instead when the call fails or the reply is unusable. */
+async function askAi(
+  text: string,
+  apiKey: string,
+  baseUrl: string,
+  model: string,
+): Promise<Suggestions | FallbackReason> {
+  // Nothing in here is logged, because an error may quote the text.
+  let res: Response;
   try {
-    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+    res = await fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
@@ -47,15 +70,18 @@ async function askAi(text: string, apiKey: string, baseUrl: string, model: strin
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       cache: "no-store",
     });
-    if (!res.ok) return null;
+  } catch (error) {
+    return isTimeout(error) ? "timeout" : "network";
+  }
+  if (!res.ok) return `http-${res.status}`;
+  try {
     const data: unknown = await res.json();
     const content = (data as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
-    if (typeof content !== "string") return null;
+    if (typeof content !== "string") return "unusable-reply";
     const cleaned = cleanResponse(content, currentWord(text));
-    return cleaned.words.length === 0 && cleaned.phrases.length === 0 ? null : cleaned;
-  } catch {
-    // Timeout, network error or bad JSON. Nothing is logged, because the error may quote the text.
-    return null;
+    return cleaned.words.length === 0 && cleaned.phrases.length === 0 ? "unusable-reply" : cleaned;
+  } catch (error) {
+    return isTimeout(error) ? "timeout" : "unusable-reply";
   }
 }
 
@@ -73,14 +99,14 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const apiKey = process.env.AI_API_KEY;
-  const baseUrl = process.env.AI_BASE_URL;
-  const model = process.env.AI_MODEL;
-  if (!apiKey || !baseUrl || !model) return fallbackResponse(text);
-  if (!aiLimiter.allow(clientIp(request))) return fallbackResponse(text);
+  const apiKey = readEnv("AI_API_KEY");
+  const baseUrl = readEnv("AI_BASE_URL");
+  const model = readEnv("AI_MODEL");
+  if (!apiKey || !baseUrl || !model) return fallbackResponse(text, "not-configured");
+  if (!aiLimiter.allow(clientIp(request))) return fallbackResponse(text, "rate-limited");
 
   const ai = await askAi(text, apiKey, baseUrl, model);
-  if (ai === null) return fallbackResponse(text);
+  if (typeof ai === "string") return fallbackResponse(text, ai);
 
   const words =
     ai.words.length >= MAX_WORDS

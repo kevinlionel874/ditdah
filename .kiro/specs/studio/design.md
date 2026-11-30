@@ -108,17 +108,19 @@ In spacebar mode, F13 also accepts and switches the mode to device (Requirement 
 ### Server (`app/api/suggest/route.ts`)
 
 1. Parse the body. If `text` is missing, not a string, or longer than 500 characters → `400`.
-2. If `AI_API_KEY`, `AI_BASE_URL` or `AI_MODEL` is missing → return the fallback.
+2. If `AI_API_KEY`, `AI_BASE_URL` or `AI_MODEL` is missing (after trimming spaces and quotes) → return the fallback. Past 60 AI calls per minute from one IP (the first `x-forwarded-for` entry) → return the fallback.
 3. `fetch(`${AI_BASE_URL}/chat/completions`)` with `Authorization: Bearer ${AI_API_KEY}`, `AbortSignal.timeout(1500)`, `temperature: 0.3`, `max_tokens: 120`, and the prompt from `buildMessages(text)`.
-4. `cleanResponse(raw, prefix)` extracts the first `{...}` block, parses it, and keeps only valid items:
-   - words: match `/^[a-z0-9']{1,40}$/` after lowercasing, start with the current word, no duplicates, at most 3
+4. `cleanResponse(raw, prefix)` removes any `<think>` reasoning, extracts the first `{...}` block, parses it, and keeps only valid items:
+   - words: match `/^[a-z0-9']{1,40}$/` after lowercasing, start with the current word but are not the current word itself, no duplicates, at most 3
    - phrases: plain text, newlines removed, 1 to 40 characters, at most 2
-5. If fewer than 3 words survive, top up from the fallback. If nothing usable came back, or anything threw, return the fallback with `source: "fallback"`.
+5. If fewer than 3 words survive, top up from the fallback. If nothing usable came back, or anything threw, return the fallback with `source: "fallback"` and a `reason`: `not-configured`, `rate-limited`, `timeout`, `network`, `http-<status>` or `unusable-reply`. The reason never contains the text or the key.
 6. Never log the text. Set `Cache-Control: no-store`.
+
+`AI_MODEL` must be a model that answers without thinking first: a reasoning model spends `max_tokens` on its thinking and returns no answer. On Nebius Token Factory, `Qwen/Qwen3-30B-A3B-Instruct-2507` answers in about 0.7–1.1 s with good words.
 
 ### Prompt (`buildMessages`)
 
-System message: "You help a person who types very slowly using Morse code (an AAC user). Given their text, return JSON only: {\"words\": [3 likely completions of the last, unfinished word], \"phrases\": [2 short phrases, under 6 words, that could come next]}. Lowercase. No explanations." User message: the text.
+System message: "You help a person who types very slowly using Morse code (an AAC user). Given their text, return JSON only: {\"words\": [3 likely whole words that start with the last, unfinished word], \"phrases\": [2 short phrases, under 6 words, that could come next]}. Lowercase. No explanations." User message: the text.
 
 ### Fallback (`fallbackSuggest(text)`)
 
