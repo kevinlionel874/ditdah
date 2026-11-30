@@ -26,7 +26,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Manual check: type HELLO WORLD with the spacebar
   - _Requirements: 1.1–1.7_
 
-- [ ] 5. Add speech and Enter
+- [x] 5. Add speech and Enter
   - Create `studio/lib/speech.ts`; add a Speak button
   - Enter (`.-.-` or the Enter key) speaks the current line and starts a new one; a lone digit 1–8 speaks that phrase instead
   - Show a message and disable Speak when speech synthesis is missing

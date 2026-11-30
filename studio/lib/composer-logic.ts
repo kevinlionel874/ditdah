@@ -1,14 +1,31 @@
 import type { Output } from "@ditdah/decoder";
-import { applyOutput, newLine } from "./text-edit";
+import { DEFAULT_PHRASES, phraseCommand } from "./phrases";
+import { applyOutput, currentLine, newLine } from "./text-edit";
 
 export const UNKNOWN_HINT = "Not a letter, try again";
 
 export type ComposerState = { text: string; status: string };
 
+export type EnterResult = { text: string; speak: string | null };
+
 /**
- * Apply one decoder output to the composer state.
- * Speech (task 5) and suggestions (task 9) are not wired yet: enter only
- * starts a new line and accept does nothing.
+ * What Enter does. A line holding only a digit 1-8 speaks that phrase and
+ * clears the line. Any other line is spoken and a new line starts.
+ */
+export function handleEnter(text: string, phrases: readonly string[] = DEFAULT_PHRASES): EnterResult {
+  const line = currentLine(text);
+  const index = phraseCommand(line);
+  if (index !== null) {
+    const phrase = phrases[index];
+    return { text: text.slice(0, text.length - line.length), speak: phrase ?? null };
+  }
+  return { text: newLine(text), speak: line.trim() === "" ? null : line };
+}
+
+/**
+ * Apply one decoder output to the composer state. Enter is handled by the
+ * caller with `handleEnter` (it needs the phrases and speaks); here it only
+ * starts a new line. Suggestions (task 9) are not wired yet: accept does nothing.
  */
 export function reduceComposer(state: ComposerState, output: Output): ComposerState {
   switch (output.kind) {

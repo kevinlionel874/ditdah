@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reduceComposer, unitForWpm, UNKNOWN_HINT } from "../lib/composer-logic";
+import { handleEnter, reduceComposer, unitForWpm, UNKNOWN_HINT } from "../lib/composer-logic";
 
 const empty = { text: "", status: "" };
 
@@ -32,6 +32,25 @@ describe("reduceComposer", () => {
     const outs = [..."hello"].map((value) => ({ kind: "char" as const, value }));
     const s = [...outs, { kind: "space" as const }, { kind: "space" as const }, ...[..."world"].map((value) => ({ kind: "char" as const, value }))].reduce(reduceComposer, empty);
     expect(s.text).toBe("hello world");
+  });
+});
+
+describe("handleEnter", () => {
+  it("speaks the current line and starts a new one", () => {
+    expect(handleEnter("hello\nsee you")).toEqual({ text: "hello\nsee you\n", speak: "see you" });
+  });
+
+  it("speaks the phrase for a lone digit and clears the line", () => {
+    expect(handleEnter("hello\n3")).toEqual({ text: "hello\n", speak: "I need help" });
+    expect(handleEnter("1", ["Hi", "x", "x", "x", "x", "x", "x", "x"])).toEqual({ text: "", speak: "Hi" });
+  });
+
+  it("speaks digits outside 1-8 as ordinary text", () => {
+    expect(handleEnter("9")).toEqual({ text: "9\n", speak: "9" });
+  });
+
+  it("speaks nothing for an empty line but still starts a new line", () => {
+    expect(handleEnter("hi\n")).toEqual({ text: "hi\n\n", speak: null });
   });
 });
 

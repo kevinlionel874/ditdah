@@ -26,6 +26,18 @@
         "chatSessionId": "sess_41b056d5-847e-44d6-9702-9c2ac1c40a93",
         "timestamp": 1796000086388
       }
+    ],
+    "5. Add speech and Enter": [
+      {
+        "executionId": "636f1c9c-cf0c-4925-afcf-2674a360ed28",
+        "chatSessionId": "sess_b3e05cc5-7fd5-486f-bb05-8f82d4d882ff",
+        "timestamp": 1796001181685
+      },
+      {
+        "executionId": "636f1c9c-cf0c-4925-afcf-2674a360ed28",
+        "chatSessionId": "sess_b3e05cc5-7fd5-486f-bb05-8f82d4d882ff",
+        "timestamp": 1796003152760
+      }
     ]
   }
 }
