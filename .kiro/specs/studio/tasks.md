@@ -14,7 +14,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Create `studio/test/text-edit.test.ts` covering every row of the design table
   - _Requirements: 1.4, 4.4, 4.6_
 
-- [ ] 3. Write settings and phrases
+- [x] 3. Write settings and phrases
   - Create `studio/lib/settings.ts` (type, defaults, `loadSettings`, `saveSettings`, validation) and `studio/lib/phrases.ts` (`DEFAULT_PHRASES`, `phraseCommand`)
   - Tests in `studio/test/settings.test.ts` and `studio/test/phrases.test.ts`
   - _Requirements: 6.1, 6.2, 7.1, 7.2, 7.3_
