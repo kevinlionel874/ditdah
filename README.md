@@ -1,13 +1,24 @@
 # DitDah
 
-**Type with one button.** DitDah is an open-source assistive keyboard that uses Morse code. Anyone who can press one thing — a big button by hand, the same button on the floor with a foot, two switches, any switch with a 3.5mm plug, or a sip and a puff on a tube — can type on any computer, with no driver and no special software.
+**Type with one button.** DitDah is an open-source assistive keyboard that uses Morse code. The goal: anyone who can press one thing — a big button by hand, the same button on the floor with a foot, two switches, any switch with a 3.5mm plug, or a sip and a puff on a tube — can type on any computer, with no driver and no special software.
 
-Commercial switch-access systems are expensive and often tied to one app. Morse code is from the 1840s, and it is still one of the fastest ways to type when you can reliably control only one or two movements. DitDah pairs it with cheap parts (about $90 for the prototype) and a free web app that predicts words and speaks text aloud.
+Commercial switch-access systems are expensive and often tied to one app. Morse code is from the 1840s, and it is still one of the fastest ways to type when you can reliably control only one or two movements. DitDah pairs it with cheap parts (about $90 for the prototype device) and a free web app that reads your text aloud and, soon, predicts the next word.
 
-> **Status:** early prototype, under active development. The first complete version is due in early December 2026.
-> DitDah is **not a medical device**. See [Safety](#safety).
+**Try it now: https://ditdah.vercel.app** — click the text box and hold the spacebar. A short press is a dit, a long press is a dah.
+
+## Status
+
+| Part | Where it stands |
+|---|---|
+| DitDah Studio (web app) | **Live.** Type Morse with the spacebar, hear the line read aloud (`.-.-` or the Enter key), or say one of 8 ready phrases by typing its number and pressing Enter. AI word suggestions, the phrase board and the settings panel are being built now. |
+| Decoder | **Done.** The TypeScript and C versions pass the same 69 shared test cases. |
+| DitDah device | **Unfinished prototype.** The firmware for one button, two switches, sip and puff, the buzzer, the vibration motor and the display is written and builds, but it has not been tested on the board yet. The 3D-printed case is designed (`hardware/case/`). |
+
+DitDah is **not a medical device**. See [Safety](#safety).
 
 ## How it works
+
+This is the full design. The Studio and the decoder work today; the device is still a prototype.
 
 ```
  any input  ──►  DitDah device (STM32 Blue Pill)  ──USB keyboard──►  any app on any computer
@@ -16,9 +27,9 @@ Commercial switch-access systems are expensive and often tied to one app. Morse 
  sip and puff      on a small screen                                         speech, practice games
 ```
 
-1. **DitDah device** — an STM32F103 "Blue Pill" reads the inputs, decodes Morse on the board and types the result as a standard USB keyboard. No driver, no app, works everywhere.
+1. **DitDah device** (prototype) — an STM32F103 "Blue Pill" is designed to read the inputs, decode Morse on the board and type the result as a standard USB keyboard. No driver, no app, works everywhere.
 2. **Decoder** — one set of Morse rules, written twice (TypeScript for the web, C for the device) and tested against the same 69 shared test cases, so both always agree.
-3. **DitDah Studio** — a web app that receives DitDah's keystrokes (or the spacebar, for anyone without the device), suggests the next word with AI so you press less, reads your text aloud, and teaches Morse with short games.
+3. **DitDah Studio** — a web app you can use today with only the spacebar. It reads your text aloud. Next it will suggest the next word with AI so you press less, take DitDah's keystrokes in a device mode, and teach Morse with short games.
 
 ## Morse rules
 
@@ -49,13 +60,15 @@ Commercial switch-access systems are expensive and often tied to one app. Morse 
 
 ### Studio (no hardware needed)
 
+Use the live version at https://ditdah.vercel.app, or run it yourself:
+
 ```bash
 cd studio
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000, hold the spacebar to type. AI suggestions need `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` (any OpenAI-compatible API) in `studio/.env.local`; without them the Studio uses a built-in word list.
+Open http://localhost:3000, hold the spacebar to type. AI word suggestions (being built now) will need `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` (any OpenAI-compatible API) in `studio/.env.local`; without them the Studio will use a built-in word list.
 
 ### Decoder tests
 
@@ -96,13 +109,13 @@ About $93 of new parts, plus things we already had.
 | Coin vibration motor, 2N2222, 1N4007, 1 kΩ | Feel each dit and dah |
 | Passive buzzer | Hear each dit and dah |
 
-## Device and Studio together
+## Device and Studio together (in progress)
 
-DitDah is a plain USB keyboard, so the Studio needs no special connection: it just receives letters, spaces, Backspace and Enter. One extra key, **F13**, means "accept the suggestion". In the Studio, switch to **device mode** so the spacebar types a normal space.
+DitDah is a plain USB keyboard, so the Studio needs no special connection: it just receives letters, spaces, Backspace and Enter. One extra key, **F13**, means "accept the suggestion". The Studio's **device mode**, where the spacebar types a normal space, is being built now.
 
 ## Roadmap
 
-The first version is a USB keyboard on a breadboard in a 3D-printed box, plus the web Studio. Next we want a cheaper custom board, a wireless version for phones and tablets, word prediction that works offline, and testing with people who use switches every day. See [docs/roadmap.md](docs/roadmap.md).
+During Kiroween we built the web Studio and the shared decoder, and part of the USB device: the firmware, the case design and some of the wiring. Next we will finish the device and test it on the board. After that we want a cheaper custom board, a wireless version for phones and tablets, word prediction that works offline, and testing with people who use switches every day. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Contributing
 
@@ -114,7 +127,7 @@ DitDah started at [Kiroween 2026](https://kiroween.devpost.com), a hackathon run
 
 ## Built with Kiro
 
-We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list, hooks to run the tests on every save, and property-based tests to check the decoder against human timing. Notes and screenshots of where this caught real problems are in `docs/kiro-moments/`.
+We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list, hooks to run the tests on every save, and property-based tests to check the decoder against human timing. Notes and screenshots of where this caught real problems will go in `docs/kiro-moments/`.
 
 We also used Claude (an AI assistant) to help draft the specs and test cases and to review the generated code. We say which parts in the Devpost write-up.
 
