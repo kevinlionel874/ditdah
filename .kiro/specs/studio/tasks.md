@@ -42,7 +42,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Manual check on the live URL: spacebar typing and Speak work
   - _Requirements: 11.1–11.3_
 
-- [ ] 8. Build the suggestion service
+- [x] 8. Build the suggestion service
   - Create `studio/lib/fallback-words.ts` (about 1,000 common English words, lowercase, most common first) and `studio/lib/suggest-core.ts` (`buildMessages`, `cleanResponse`, `fallbackSuggest`)
   - Create `studio/app/api/suggest/route.ts` as in design.md: 400 for bad input, fallback without env vars, 1.5 s timeout, no logging, `Cache-Control: no-store`
   - Tests in `studio/test/suggest-core.test.ts` and `studio/test/suggest-route.test.ts` with `fetch` mocked
