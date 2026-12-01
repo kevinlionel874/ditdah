@@ -2,15 +2,15 @@
 
 **Type with one button.** DitDah is an open-source assistive keyboard that uses Morse code. The goal: anyone who can press one thing — a big button by hand, the same button on the floor with a foot, two switches, any switch with a 3.5mm plug, or a sip and a puff on a tube — can type on any computer, with no driver and no special software.
 
-Commercial switch-access systems are expensive and often tied to one app. Morse code is from the 1840s, and it is still one of the fastest ways to type when you can reliably control only one or two movements. DitDah pairs it with cheap parts (about $90 for the prototype device) and a free web app that reads your text aloud and, soon, predicts the next word.
+Commercial switch-access systems are expensive and often tied to one app. Morse code is from the 1840s, and it is still one of the fastest ways to type when you can reliably control only one or two movements. DitDah pairs it with cheap parts (about $90 for the prototype device) and a free web app that reads your text aloud and uses AI to predict the word you are typing, so every word takes fewer presses.
 
-**Try it now: https://ditdah.vercel.app** — click the text box and hold the spacebar. A short press is a dit, a long press is a dah.
+**Try it now: https://ditdah.vercel.app** — click the text box and hold the spacebar. A short press is a dit, a long press is a dah. New to Morse? The [how-to page](https://ditdah.vercel.app/how-to) has a chart.
 
 ## Status
 
 | Part | Where it stands |
 |---|---|
-| DitDah Studio (web app) | **Live.** Type Morse with the spacebar, hear the line read aloud (`.-.-` or the Enter key), or say one of 8 ready phrases by typing its number and pressing Enter. AI word suggestions, the phrase board and the settings panel are being built now. |
+| DitDah Studio (web app) | **Live.** Type Morse with the spacebar. AI suggests the word you are typing; take it with `..--`, Tab or a click, and a counter shows the presses saved. `.-.-` or Enter reads the line aloud. 8 quick phrases, which you can edit, are one click away or one number plus Enter. Settings cover speed, voice, sidetone, large text and high contrast, and a how-to page has a Morse chart. Lighthouse accessibility score: 100. Still to come: device mode and practice games. |
 | Decoder | **Done.** The TypeScript and C versions pass the same 69 shared test cases. |
 | DitDah device | **Unfinished prototype.** The firmware for one button, two switches, sip and puff, the buzzer, the vibration motor and the display is written and builds, but it has not been tested on the board yet. The 3D-printed case is designed (`hardware/case/`). |
 
@@ -29,7 +29,7 @@ This is the full design. The Studio and the decoder work today; the device is st
 
 1. **DitDah device** (prototype) — an STM32F103 "Blue Pill" is designed to read the inputs, decode Morse on the board and type the result as a standard USB keyboard. No driver, no app, works everywhere.
 2. **Decoder** — one set of Morse rules, written twice (TypeScript for the web, C for the device) and tested against the same 69 shared test cases, so both always agree.
-3. **DitDah Studio** — a web app you can use today with only the spacebar. It reads your text aloud. Next it will suggest the next word with AI so you press less, take DitDah's keystrokes in a device mode, and teach Morse with short games.
+3. **DitDah Studio** — a web app you can use today with only the spacebar. It suggests words with AI so you press less, reads your text aloud and keeps 8 quick phrases ready. Next it will take DitDah's keystrokes in a device mode and teach Morse with short games.
 
 ## Morse rules
 
@@ -41,7 +41,7 @@ This is the full design. The Studio and the decoder work today; the device is st
 | Space | 5 units of silence (never two spaces in a row) |
 | Backspace | `........` (8 dits) |
 | Enter (speak the line) | `.-.-` |
-| Accept the AI suggestion | `..--` (the device sends F13) |
+| Accept the AI suggestion | `..--` (the device sends F13; in the Studio's spacebar mode, Tab also works while a word is half typed) |
 | Two-switch and sip-and-puff | One switch (or a sip) is dit, the other (or a puff) is dah; only the pauses are timed |
 
 ## Repository
@@ -54,7 +54,7 @@ This is the full design. The Studio and the decoder work today; the device is st
 | `decoder/` | The decoder: TypeScript in `src/`, C in `c/`, tests in `test/` |
 | `firmware/` | The STM32 firmware (CubeMX project; our code is in `Core/Src/ditdah/`) |
 | `studio/` | The Next.js web app |
-| `docs/` | Wiring, CubeMX setup, Kiro hooks, and notes on how Kiro helped |
+| `docs/` | Wiring, CubeMX setup, the case, the Kiro hooks we plan to add, and Lighthouse reports |
 
 ## Try it
 
@@ -68,7 +68,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, hold the spacebar to type. AI word suggestions (being built now) will need `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` (any OpenAI-compatible API) in `studio/.env.local`; without them the Studio will use a built-in word list.
+Open http://localhost:3000, hold the spacebar to type. AI word suggestions need `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` (any OpenAI-compatible API) in `studio/.env.local`; without them the Studio uses a built-in list of about 1,000 common words. Pick a model that answers without reasoning first: a reasoning model spends its whole reply on thinking and misses the time limit (see `.kiro/specs/studio/design.md`).
 
 ### Decoder tests
 
@@ -127,7 +127,7 @@ DitDah started at [Kiroween 2026](https://kiroween.devpost.com), a hackathon run
 
 ## Built with Kiro
 
-We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list, hooks to run the tests on every save, and property-based tests to check the decoder against human timing. Notes and screenshots of where this caught real problems will go in `docs/kiro-moments/`.
+We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list (every Studio feature was built by running its task in Kiro), and property-based tests to check the decoder against human timing. The Lighthouse accessibility reports are in `docs/kiro-moments/`; notes on where Kiro caught real problems will be added there.
 
 We also used Claude (an AI assistant) to help draft the specs and test cases and to review the generated code. We say which parts in the Devpost write-up.
 
