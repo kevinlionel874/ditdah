@@ -51,6 +51,17 @@ describe("POST /api/suggest", () => {
     expect(sent.model).toBe("test-model");
     expect(sent.max_tokens).toBe(120);
     expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(res.headers.get("Server-Timing")).toMatch(/^ai;dur=\d+;desc="test-model"$/);
+  });
+
+  it("reports the AI call's time and model on a fallback too, but not when the AI was never called", async () => {
+    fetchMock.mockRejectedValue(new DOMException("timed out", "TimeoutError"));
+    const res = await POST(req({ text: "he" }));
+    expect((await res.json()).reason).toBe("timeout");
+    expect(res.headers.get("Server-Timing")).toMatch(/^ai;dur=\d+;desc="test-model"$/);
+
+    vi.stubEnv("AI_MODEL", "");
+    expect((await POST(req({ text: "he" }))).headers.get("Server-Timing")).toBeNull();
   });
 
   it("tops up words from the fallback list", async () => {

@@ -109,12 +109,12 @@ In spacebar mode, F13 also accepts and switches the mode to device (Requirement 
 
 1. Parse the body. If `text` is missing, not a string, or longer than 500 characters → `400`.
 2. If `AI_API_KEY`, `AI_BASE_URL` or `AI_MODEL` is missing (after trimming spaces and quotes) → return the fallback. Past 60 AI calls per minute from one IP (the first `x-forwarded-for` entry) → return the fallback.
-3. `fetch(`${AI_BASE_URL}/chat/completions`)` with `Authorization: Bearer ${AI_API_KEY}`, `AbortSignal.timeout(1500)`, `temperature: 0.3`, `max_tokens: 120`, and the prompt from `buildMessages(text)`.
+3. `fetch(`${AI_BASE_URL}/chat/completions`)` with `Authorization: Bearer ${AI_API_KEY}`, `AbortSignal.timeout(2500)` (a Morse letter takes over a second to key, so 2.5 s is still in time), `temperature: 0.3`, `max_tokens: 120`, and the prompt from `buildMessages(text)`.
 4. `cleanResponse(raw, prefix)` removes any `<think>` reasoning, extracts the first `{...}` block, parses it, and keeps only valid items:
    - words: match `/^[a-z0-9']{1,40}$/` after lowercasing, start with the current word but are not the current word itself, no duplicates, at most 3
    - phrases: plain text, newlines removed, 1 to 40 characters, at most 2
 5. If fewer than 3 words survive, top up from the fallback. If nothing usable came back, or anything threw, return the fallback with `source: "fallback"` and a `reason`: `not-configured`, `rate-limited`, `timeout`, `network`, `http-<status>` or `unusable-reply`. The reason never contains the text or the key.
-6. Never log the text. Set `Cache-Control: no-store`.
+6. Never log the text. Set `Cache-Control: no-store`. Whenever the AI was called, add `Server-Timing: ai;dur=<ms>;desc="<AI_MODEL>"` so slowness can be diagnosed from the outside.
 
 `AI_MODEL` must be a model that answers without thinking first: a reasoning model spends `max_tokens` on its thinking and returns no answer. On Nebius Token Factory, `meta-models/muse-spark-open` answered in 0.6–1.1 s with good words in tests on 2026-11-30. `Qwen/Qwen3-30B-A3B-Instruct-2507` gave good words too, but often took 4–7 s and timed out.
 

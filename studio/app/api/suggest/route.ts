@@ -11,8 +11,18 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { currentWord } from "@/lib/text-edit";
 
 const MAX_TEXT_LENGTH = 500;
-const AI_TIMEOUT_MS = 1500;
+// A Morse letter takes over a second to key, so a suggestion that takes 2.5 s still arrives in time.
+const AI_TIMEOUT_MS = 2500;
 const HEADERS = { "Cache-Control": "no-store" };
+
+/**
+ * A standard Server-Timing header with how long the AI call took and which model
+ * answered, so slowness can be diagnosed from the outside. Neither is secret.
+ */
+function aiTiming(ms: number, model: string): Record<string, string> {
+  const name = model.replace(/[^\x20-\x7e]|["\\]/g, "");
+  return { "Server-Timing": `ai;dur=${Math.round(ms)};desc="${name}"` };
+}
 
 // Past the limit the caller gets the built-in list, so someone hammering the public URL can't spend the AI credits.
 const aiLimiter = createRateLimiter({ limit: AI_CALLS_PER_MINUTE, windowMs: 60_000 });
@@ -31,12 +41,15 @@ type Source = "ai" | "fallback";
  */
 type FallbackReason = "not-configured" | "rate-limited" | "timeout" | "network" | `http-${number}` | "unusable-reply";
 
-function respond(body: Suggestions & { source: Source; reason?: FallbackReason }): Response {
-  return Response.json(body, { headers: HEADERS });
+function respond(
+  body: Suggestions & { source: Source; reason?: FallbackReason },
+  extraHeaders: Record<string, string> = {},
+): Response {
+  return Response.json(body, { headers: { ...HEADERS, ...extraHeaders } });
 }
 
-function fallbackResponse(text: string, reason: FallbackReason): Response {
-  return respond({ ...fallbackSuggest(text), source: "fallback", reason });
+function fallbackResponse(text: string, reason: FallbackReason, extraHeaders?: Record<string, string>): Response {
+  return respond({ ...fallbackSuggest(text), source: "fallback", reason }, extraHeaders);
 }
 
 /** An environment variable without the spaces or quotes a paste can leave around it. */
@@ -105,12 +118,14 @@ export async function POST(request: Request): Promise<Response> {
   if (!apiKey || !baseUrl || !model) return fallbackResponse(text, "not-configured");
   if (!aiLimiter.allow(clientIp(request))) return fallbackResponse(text, "rate-limited");
 
+  const started = performance.now();
   const ai = await askAi(text, apiKey, baseUrl, model);
-  if (typeof ai === "string") return fallbackResponse(text, ai);
+  const timing = aiTiming(performance.now() - started, model);
+  if (typeof ai === "string") return fallbackResponse(text, ai, timing);
 
   const words =
     ai.words.length >= MAX_WORDS
       ? ai.words
       : [...ai.words, ...fallbackWords(currentWord(text), MAX_WORDS - ai.words.length, ai.words)];
-  return respond({ words, phrases: ai.phrases, source: "ai" });
+  return respond({ words, phrases: ai.phrases, source: "ai" }, timing);
 }
