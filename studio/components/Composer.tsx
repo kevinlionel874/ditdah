@@ -6,16 +6,22 @@ import type { Output } from "@ditdah/decoder";
 import { handleEnter, reduceComposer } from "@/lib/composer-logic";
 import type { ComposerState } from "@/lib/composer-logic";
 import { isSpeechAvailable, speak, SPEECH_UNAVAILABLE_MESSAGE } from "@/lib/speech";
-import { currentLine } from "@/lib/text-edit";
+import { currentLine, currentWord } from "@/lib/text-edit";
 import { DEFAULT_SETTINGS, loadSettings } from "@/lib/settings";
 import type { Settings } from "@/lib/settings";
 import { useMorseKey } from "@/lib/use-morse-key";
+import { useSuggestions } from "@/lib/use-suggestions";
+import { acceptWithSavings, firstSuggestion } from "@/lib/suggestion-logic";
+import SuggestionBar from "@/components/SuggestionBar";
 
 export default function Composer() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [state, setState] = useState<ComposerState>({ text: "", status: "" });
   const { text, status } = state;
   const [speechOk, setSpeechOk] = useState(true);
+  const [saved, setSaved] = useState(0);
+  const suggestions = useSuggestions(text);
+  const suggestionsRef = useRef(suggestions);
 
   // Settings live in localStorage, so they can only be read after hydration.
   useEffect(() => {
@@ -32,7 +38,19 @@ export default function Composer() {
   const stateRef = useRef<ComposerState>(state);
   useEffect(() => {
     settingsRef.current = settings;
+    suggestionsRef.current = suggestions;
   });
+
+  // Replace the unfinished word with `suggestion` and add what it saved.
+  const accept = useCallback((suggestion: string | null) => {
+    if (suggestion === null) return;
+    const result = acceptWithSavings(stateRef.current.text, suggestion);
+    const next = { text: result.text, status: "" };
+    stateRef.current = next;
+    setState(next);
+    setSaved((n) => n + result.saved);
+    document.getElementById("composer")?.focus();
+  }, []);
 
   const speakText = useCallback((text: string | null) => {
     if (text === null) return;
@@ -44,7 +62,11 @@ export default function Composer() {
     (outputs: Output[]) => {
       let next = stateRef.current;
       for (const output of outputs) {
-        if (output.kind === "enter") {
+        if (output.kind === "accept") {
+          stateRef.current = next;
+          accept(firstSuggestion(suggestionsRef.current));
+          next = stateRef.current;
+        } else if (output.kind === "enter") {
           const result = handleEnter(next.text, settingsRef.current.phrases);
           next = { text: result.text, status: "" };
           speakText(result.speak);
@@ -55,7 +77,7 @@ export default function Composer() {
       stateRef.current = next;
       setState(next);
     },
-    [speakText],
+    [speakText, accept],
   );
 
   const onSpeakClick = () => {
@@ -73,6 +95,16 @@ export default function Composer() {
   });
 
   const onKeyDown = (e: KeyboardEvent) => {
+    const first = firstSuggestion(suggestions);
+    // Tab finishes a half-typed word. With no unfinished word it moves focus as usual,
+    // so a keyboard user can always reach Speak and the suggestion buttons.
+    const tabAccepts =
+      e.key === "Tab" && spacebarMode && !e.shiftKey && first !== null && currentWord(stateRef.current.text) !== "";
+    if (e.key === "F13" || tabAccepts) {
+      e.preventDefault();
+      if (!e.repeat) accept(first);
+      return;
+    }
     if (e.key === "Enter") {
       e.preventDefault();
       if (!e.repeat) onOutputs([{ kind: "enter" }]);
@@ -116,6 +148,7 @@ export default function Composer() {
         </button>
         {!speechOk && <p role="alert" className="text-lg">{SPEECH_UNAVAILABLE_MESSAGE}</p>}
       </div>
+      <SuggestionBar suggestions={suggestions} saved={saved} onChoose={accept} />
       <p role="status" className="min-h-6 text-lg">
         {status ||
           (spacebarMode

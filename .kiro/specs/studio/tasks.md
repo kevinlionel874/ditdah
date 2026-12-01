@@ -48,7 +48,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Tests in `studio/test/suggest-core.test.ts` and `studio/test/suggest-route.test.ts` with `fetch` mocked
   - _Requirements: 5.1–5.7_
 
-- [ ] 9. Show and accept suggestions
+- [x] 9. Show and accept suggestions
   - Create `studio/lib/use-suggestions.ts` (300 ms debounce, cancel old requests, cache, browser-side fallback) and `studio/components/SuggestionBar.tsx`
   - Accept with F13, Tab (spacebar mode) or the `..--` code; any suggestion can also be chosen directly
   - Show the "elements saved" counter
