@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Composer from "@/components/Composer";
 import PhraseBoard from "@/components/PhraseBoard";
@@ -42,7 +43,16 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
-      <h1 className="text-3xl font-bold">DitDah Studio</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className="text-3xl font-bold">DitDah Studio</h1>
+        {/* First thing a new user can reach, by mouse or by Tab. */}
+        <Link
+          href="/how-to"
+          className="text-lg underline focus:outline-4 focus:outline-offset-4 focus:outline-blue-600"
+        >
+          How to use DitDah
+        </Link>
+      </div>
       <Composer settings={settings} />
       <PhraseBoard phrases={settings.phrases} onSpeak={speakPhrase} />
       <SettingsPanel settings={settings} onChange={update} />

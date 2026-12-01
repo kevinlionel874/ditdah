@@ -65,7 +65,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Both use the shared `MORSE` and `encode` and respect the input mode
   - _Requirements: 8.1–8.4_
 
-- [ ] 12. Write the how-to page
+- [x] 12. Write the how-to page
   - Create `studio/app/how-to/page.tsx` and `studio/components/MorseChart.tsx` (A–Z and 0–9 from `MORSE`)
   - Explain the three ways to type, the two Studio modes, the special codes, and that DitDah is a student prototype, not a medical device
   - _Requirements: 9.1–9.3_
