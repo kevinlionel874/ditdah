@@ -127,7 +127,7 @@ DitDah started at [Kiroween 2026](https://kiroween.devpost.com), a hackathon run
 
 ## Built with Kiro
 
-We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list (every Studio feature was built by running its task in Kiro), and property-based tests to check the decoder against human timing. The Lighthouse accessibility reports are in `docs/kiro-moments/`; notes on where Kiro caught real problems will be added there.
+We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list (every Studio feature was built by running its task in Kiro), and property-based tests with fast-check in the Studio: whatever an AI model replies, the suggestions shown are always valid, and the screen reader hears only finished words. Property tests for the decoder's timing are the next task in its spec. The Lighthouse accessibility reports are in `docs/kiro-moments/`; notes on where Kiro caught real problems will be added there.
 
 We also used Claude (an AI assistant) to help draft the specs and test cases and to review the generated code. We say which parts in the Devpost write-up.
 
