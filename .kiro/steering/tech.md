@@ -22,7 +22,7 @@ inclusion: always
 ## Studio (`studio/`)
 
 - Next.js (App Router) with TypeScript and Tailwind CSS, deployed on Vercel.
-- AI suggestions come from an OpenAI-compatible chat API (Nebius Token Factory), called only from a server route. The key lives in the environment variable `AI_API_KEY`; the base URL in `AI_BASE_URL`; the model in `AI_MODEL`. The model must not be a reasoning model: with `max_tokens: 120` a reasoning model spends every token thinking and returns no answer. `Qwen/Qwen3-30B-A3B-Instruct-2507` works.
+- AI suggestions come from an OpenAI-compatible chat API (Nebius Token Factory), called only from a server route. The key lives in the environment variable `AI_API_KEY`; the base URL in `AI_BASE_URL`; the model in `AI_MODEL`. The model must not be a reasoning model: with `max_tokens: 120` a reasoning model spends every token thinking and returns no answer. `meta-models/muse-spark-open` works and answers in about a second.
 - Speech uses the browser's built-in `speechSynthesis`.
 
 ## Commands

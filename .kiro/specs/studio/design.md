@@ -116,7 +116,7 @@ In spacebar mode, F13 also accepts and switches the mode to device (Requirement 
 5. If fewer than 3 words survive, top up from the fallback. If nothing usable came back, or anything threw, return the fallback with `source: "fallback"` and a `reason`: `not-configured`, `rate-limited`, `timeout`, `network`, `http-<status>` or `unusable-reply`. The reason never contains the text or the key.
 6. Never log the text. Set `Cache-Control: no-store`.
 
-`AI_MODEL` must be a model that answers without thinking first: a reasoning model spends `max_tokens` on its thinking and returns no answer. On Nebius Token Factory, `Qwen/Qwen3-30B-A3B-Instruct-2507` answers in about 0.7–1.1 s with good words.
+`AI_MODEL` must be a model that answers without thinking first: a reasoning model spends `max_tokens` on its thinking and returns no answer. On Nebius Token Factory, `meta-models/muse-spark-open` answered in 0.6–1.1 s with good words in tests on 2026-11-30. `Qwen/Qwen3-30B-A3B-Instruct-2507` gave good words too, but often took 4–7 s and timed out.
 
 ### Prompt (`buildMessages`)
 
