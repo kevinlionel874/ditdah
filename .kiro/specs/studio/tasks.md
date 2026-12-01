@@ -55,7 +55,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Manual check: typing "i need w" offers a sensible word in under 1.5 s
   - _Requirements: 4.1–4.6_
 
-- [ ] 10. Add the phrase board and settings panel
+- [x] 10. Add the phrase board and settings panel
   - Create `studio/components/PhraseBoard.tsx` and `studio/components/SettingsPanel.tsx` with every setting from Requirement 7, including editable phrases and voice choice
   - Changing WPM or adaptive recreates the decoder
   - _Requirements: 6.1, 6.3, 7.1–7.4_

@@ -7,27 +7,19 @@ import { handleEnter, reduceComposer } from "@/lib/composer-logic";
 import type { ComposerState } from "@/lib/composer-logic";
 import { isSpeechAvailable, speak, SPEECH_UNAVAILABLE_MESSAGE } from "@/lib/speech";
 import { currentLine, currentWord } from "@/lib/text-edit";
-import { DEFAULT_SETTINGS, loadSettings } from "@/lib/settings";
 import type { Settings } from "@/lib/settings";
 import { useMorseKey } from "@/lib/use-morse-key";
 import { useSuggestions } from "@/lib/use-suggestions";
 import { acceptWithSavings, firstSuggestion } from "@/lib/suggestion-logic";
 import SuggestionBar from "@/components/SuggestionBar";
 
-export default function Composer() {
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+export default function Composer({ settings }: { settings: Settings }) {
   const [state, setState] = useState<ComposerState>({ text: "", status: "" });
   const { text, status } = state;
   const [speechOk, setSpeechOk] = useState(true);
   const [saved, setSaved] = useState(0);
   const suggestions = useSuggestions(text);
   const suggestionsRef = useRef(suggestions);
-
-  // Settings live in localStorage, so they can only be read after hydration.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSettings(loadSettings());
-  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
