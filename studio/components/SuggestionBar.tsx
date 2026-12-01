@@ -24,7 +24,7 @@ export default function SuggestionBar({ suggestions, saved, onChoose }: Props) {
               type="button"
               onClick={() => onChoose(item)}
               aria-label={i === 0 ? `${item} (first choice, accepted with Tab, F13 or dit dit dah dah)` : item}
-              className={`rounded-lg border-2 border-current px-5 py-3 text-xl focus:outline-4 focus:outline-offset-4 focus:outline-blue-600 ${
+              className={`rounded-lg border-2 border-current px-5 py-3 text-xl ${
                 i === 0 ? "font-bold underline decoration-4 underline-offset-4" : ""
               }`}
             >

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import type { Output } from "@ditdah/decoder";
+import { announce, completedWord } from "@/lib/accessibility";
 import { handleEnter, reduceComposer } from "@/lib/composer-logic";
 import type { ComposerState } from "@/lib/composer-logic";
 import { isSpeechAvailable, speak, SPEECH_UNAVAILABLE_MESSAGE } from "@/lib/speech";
@@ -26,6 +27,11 @@ export default function Composer({ settings }: { settings: Settings }) {
     setSpeechOk(isSpeechAvailable());
   }, []);
 
+  // Status messages (such as "Not a letter, try again") go to the live region.
+  useEffect(() => {
+    if (status !== "") announce(status);
+  }, [status]);
+
   const settingsRef = useRef(settings);
   const stateRef = useRef<ComposerState>(state);
   useEffect(() => {
@@ -38,6 +44,7 @@ export default function Composer({ settings }: { settings: Settings }) {
     if (suggestion === null) return;
     const result = acceptWithSavings(stateRef.current.text, suggestion);
     const next = { text: result.text, status: "" };
+    announce(`Accepted ${suggestion}`);
     stateRef.current = next;
     setState(next);
     setSaved((n) => n + result.saved);
@@ -63,7 +70,10 @@ export default function Composer({ settings }: { settings: Settings }) {
           next = { text: result.text, status: "" };
           speakText(result.speak);
         } else {
-          next = reduceComposer(next, output);
+          const reduced = reduceComposer(next, output);
+          const word = completedWord(next.text, reduced.text);
+          if (word !== null) announce(word);
+          next = reduced;
         }
       }
       stateRef.current = next;
@@ -120,7 +130,7 @@ export default function Composer({ settings }: { settings: Settings }) {
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={onBlur}
-        className="min-h-48 whitespace-pre-wrap break-words rounded-lg border-2 border-current p-4 text-2xl focus:outline-4 focus:outline-offset-4 focus:outline-blue-600"
+        className="min-h-48 whitespace-pre-wrap break-words rounded-lg border-2 border-current p-4 text-2xl"
       >
         {text}
         <span aria-hidden="true" className="inline-block w-0.5 h-[1em] align-middle bg-current" />
@@ -134,14 +144,14 @@ export default function Composer({ settings }: { settings: Settings }) {
           type="button"
           onClick={onSpeakClick}
           disabled={!speechOk}
-          className="rounded-lg border-2 border-current px-6 py-3 text-xl font-semibold focus:outline-4 focus:outline-offset-4 focus:outline-blue-600 disabled:opacity-50"
+          className="rounded-lg border-2 border-current px-6 py-3 text-xl font-semibold disabled:opacity-50"
         >
           Speak
         </button>
-        {!speechOk && <p role="alert" className="text-lg">{SPEECH_UNAVAILABLE_MESSAGE}</p>}
+        {!speechOk && <p className="text-lg">{SPEECH_UNAVAILABLE_MESSAGE}</p>}
       </div>
       <SuggestionBar suggestions={suggestions} saved={saved} onChoose={accept} />
-      <p role="status" className="min-h-6 text-lg">
+      <p className="min-h-6 text-lg">
         {status ||
           (spacebarMode
             ? "Click the box, then hold the spacebar. Short press is a dit, long press is a dah."

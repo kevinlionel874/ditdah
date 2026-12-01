@@ -70,7 +70,7 @@ Run these after the decoder spec is done (`cd decoder && npm test` passes). Comm
   - Explain the three ways to type, the two Studio modes, the special codes, and that DitDah is a student prototype, not a medical device
   - _Requirements: 9.1–9.3_
 
-- [ ] 13. Accessibility pass
+- [x] 13. Accessibility pass
   - Skip link, live region (completed words and status only), visible focus, large text, high contrast, reduced motion
   - Run Lighthouse on the deployed Studio page and fix issues until accessibility is 95 or higher; save the score screenshot to `docs/kiro-moments/`
   - _Requirements: 10.1–10.5_

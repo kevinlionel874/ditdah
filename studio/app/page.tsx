@@ -42,13 +42,13 @@ export default function Home() {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
+    <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-3xl font-bold">DitDah Studio</h1>
         {/* First thing a new user can reach, by mouse or by Tab. */}
         <Link
           href="/how-to"
-          className="text-lg underline focus:outline-4 focus:outline-offset-4 focus:outline-blue-600"
+          className="text-lg underline"
         >
           How to use DitDah
         </Link>

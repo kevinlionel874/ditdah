@@ -7,14 +7,12 @@ export const metadata: Metadata = {
   description: "Three ways to type with DitDah, the Studio modes, special codes and a Morse chart.",
 };
 
-const focus = "focus:outline-4 focus:outline-offset-4 focus:outline-blue-600";
-
 export default function HowTo() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-4 text-lg sm:p-6">
+    <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-4 text-lg sm:p-6">
       <h1 className="text-3xl font-bold">How to use DitDah</h1>
       <p>
-        <Link href="/" className={`underline ${focus}`}>
+        <Link href="/" className="underline">
           Back to the Studio
         </Link>
       </p>

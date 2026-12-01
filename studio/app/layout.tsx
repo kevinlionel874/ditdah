@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import SkipLink from "@/components/SkipLink";
+import { LIVE_REGION_ID } from "@/lib/accessibility";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SkipLink />
+        {children}
+        {/* The one polite live region: completed words, accepted suggestions and status messages. */}
+        <div id={LIVE_REGION_ID} aria-live="polite" aria-atomic="true" className="sr-only" />
+      </body>
     </html>
   );
 }

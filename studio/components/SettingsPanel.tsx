@@ -12,9 +12,8 @@ type Props = {
   onChange: (patch: Partial<Settings>) => void;
 };
 
-const focus = "focus:outline-4 focus:outline-offset-4 focus:outline-blue-600";
-const field = `rounded-lg border-2 border-current bg-transparent px-3 py-2 text-lg ${focus}`;
-const checkbox = `h-6 w-6 ${focus}`;
+const field = `rounded-lg border-2 border-current bg-transparent px-3 py-2 text-lg`;
+const checkbox = `h-6 w-6`;
 
 const noopSubscribe = () => () => {};
 
@@ -97,7 +96,7 @@ function PhraseField({ index, value, onCommit }: { index: number; value: string;
         className={field}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-base">
+        <p id={errorId} className="text-base">
           {error}
         </p>
       )}
@@ -190,12 +189,12 @@ export default function SettingsPanel({ settings, onChange }: Props) {
               step={0.1}
               value={settings.speechRate}
               onChange={(e) => onChange({ speechRate: clampRate(e.target.valueAsNumber, settings.speechRate) })}
-              className={`w-full max-w-sm ${focus}`}
+              className={`w-full max-w-sm`}
             />
           </div>
         </>
       ) : (
-        <p role="alert" className="text-lg">
+        <p className="text-lg">
           {SPEECH_UNAVAILABLE_MESSAGE}
         </p>
       )}

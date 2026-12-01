@@ -28,7 +28,7 @@ export default function PhraseBoard({ phrases, onSpeak }: Props) {
               type="button"
               onClick={() => onSpeak(phrase)}
               disabled={!speechOk}
-              className="flex w-full items-center gap-3 rounded-lg border-2 border-current px-4 py-3 text-left text-xl focus:outline-4 focus:outline-offset-4 focus:outline-blue-600 disabled:opacity-50"
+              className="flex w-full items-center gap-3 rounded-lg border-2 border-current px-4 py-3 text-left text-xl disabled:opacity-50"
             >
               <span className="font-mono font-bold">{i + 1}</span>
               <span>{phrase}</span>
@@ -36,7 +36,7 @@ export default function PhraseBoard({ phrases, onSpeak }: Props) {
           </li>
         ))}
       </ol>
-      {!speechOk && <p role="alert" className="text-lg">{SPEECH_UNAVAILABLE_MESSAGE}</p>}
+      {!speechOk && <p className="text-lg">{SPEECH_UNAVAILABLE_MESSAGE}</p>}
     </section>
   );
 }
