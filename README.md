@@ -50,11 +50,12 @@ This is the full design. The Studio and the decoder work today; the device is st
 |---|---|
 | `.kiro/steering/` | Product, tech, embedded and structure rules that Kiro follows |
 | `.kiro/specs/` | Specs for the decoder, the firmware and the Studio (requirements, design, tasks) |
+| `.kiro/hooks/` | Agent hooks: the Studio's lint and tests after every spec task, the decoder tests whenever decoder code is saved |
 | `spec/` | The shared Morse test cases and the script that generates them |
 | `decoder/` | The decoder: TypeScript in `src/`, C in `c/`, tests in `test/` |
 | `firmware/` | The STM32 firmware (CubeMX project; our code is in `Core/Src/ditdah/`) |
 | `studio/` | The Next.js web app |
-| `docs/` | Wiring, CubeMX setup, the case, the Kiro hooks we plan to add, and Lighthouse reports |
+| `docs/` | Wiring, CubeMX setup, the case, more Kiro hook ideas, and Lighthouse reports |
 
 ## Try it
 
@@ -127,7 +128,7 @@ DitDah started at [Kiroween 2026](https://kiroween.devpost.com), a hackathon run
 
 ## Built with Kiro
 
-We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list (every Studio feature was built by running its task in Kiro), and property-based tests with fast-check in the Studio: whatever an AI model replies, the suggestions shown are always valid, and the screen reader hears only finished words. Property tests for the decoder's timing are the next task in its spec. The Lighthouse accessibility reports are in `docs/kiro-moments/`; notes on where Kiro caught real problems will be added there.
+We used Kiro's steering docs to hold the rules every change must follow (for example: no blocking delays in the firmware main loop, and the TypeScript and C decoders must stay identical), specs to break each part into requirements, a design and a task list (every Studio feature was built by running its task in Kiro), agent hooks that run the Studio's lint and tests after every spec task and the decoder tests whenever decoder code is saved, and property-based tests with fast-check in the Studio: whatever an AI model replies, the suggestions shown are always valid, and the screen reader hears only finished words. Property tests for the decoder's timing are the next task in its spec. The Lighthouse accessibility reports are in `docs/kiro-moments/`; notes on where Kiro caught real problems will be added there.
 
 We also used Claude (an AI assistant) to help draft the specs and test cases and to review the generated code. We say which parts in the Devpost write-up.
 

@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run decoder tests",
+      "description": "Runs the decoder's shared-vector tests whenever a decoder source or test file is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "decoder[\\\\/](src|test)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm.cmd --prefix decoder test"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

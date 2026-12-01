@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Studio checks",
+      "description": "Runs the Studio's lint and tests after every spec task, so a task is never left half-checked.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "npm.cmd --prefix studio run check"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}
