@@ -54,6 +54,29 @@ describe("POST /api/suggest", () => {
     expect(res.headers.get("Server-Timing")).toMatch(/^ai;dur=\d+;desc="test-model"$/);
   });
 
+  it("waits 5 s and asks for the next word when the text ends in a space, 2.5 s mid-word", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockImplementation(async () => aiReply('{"words":["help","to","a"],"phrases":["help please"]}'));
+
+    const next = await (await POST(req({ text: "i need " }))).json();
+    expect(next).toMatchObject({ source: "ai", words: ["help", "to", "a"] });
+    expect(timeout).toHaveBeenLastCalledWith(5000);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).messages[0].content).toContain("3 likely next words");
+
+    await POST(req({ text: "i need w" }));
+    expect(timeout).toHaveBeenLastCalledWith(2500);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).messages[0].content).toContain("unfinished word");
+    timeout.mockRestore();
+  });
+
+  it("uses a reply that max_tokens cut off after the JSON", async () => {
+    fetchMock.mockResolvedValue(aiReply('{"words": ["help", "tell"], "phrases": ["help me with"], "style": "'));
+    const body = await (await POST(req({ text: "can you " }))).json();
+    expect(body.source).toBe("ai");
+    expect(body.words.slice(0, 2)).toEqual(["help", "tell"]);
+    expect(body.phrases).toEqual(["help me with"]);
+  });
+
   it("reports the AI call's time and model on a fallback too, but not when the AI was never called", async () => {
     fetchMock.mockRejectedValue(new DOMException("timed out", "TimeoutError"));
     const res = await POST(req({ text: "he" }));

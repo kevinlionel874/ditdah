@@ -58,3 +58,12 @@ export function isSuggestions(value: unknown): value is Suggestions {
   const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
   return strings(words) && strings(phrases);
 }
+
+/**
+ * True when a server answer came from the AI. Only these are remembered: an answer
+ * from the built-in list (after a timeout, say) would otherwise stop that text from
+ * ever asking the AI again.
+ */
+export function isAiResult(value: unknown): boolean {
+  return typeof value === "object" && value !== null && (value as { source?: unknown }).source === "ai";
+}

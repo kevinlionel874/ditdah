@@ -102,25 +102,28 @@ In spacebar mode, F13 also accepts and switches the mode to device (Requirement 
 
 - Waits until the text has not changed for 300 ms, then sends `POST /api/suggest` with the last 300 characters of the text.
 - Cancels the previous request with an `AbortController` when a new one starts.
-- Keeps the last result for the same text, so going back and forth costs nothing.
+- Keeps the last AI result (`source: "ai"`) for the same text, so going back and forth costs nothing. Answers from the built-in list are shown but not kept, so the same text asks the AI again later instead of being stuck on the list after one slow call.
 - On any error, shows fallback suggestions computed in the browser with the same `suggest-core.ts` functions.
 
 ### Server (`app/api/suggest/route.ts`)
 
 1. Parse the body. If `text` is missing, not a string, or longer than 500 characters → `400`.
 2. If `AI_API_KEY`, `AI_BASE_URL` or `AI_MODEL` is missing (after trimming spaces and quotes) → return the fallback. Past 60 AI calls per minute from one IP (the first `x-forwarded-for` entry) → return the fallback.
-3. `fetch(`${AI_BASE_URL}/chat/completions`)` with `Authorization: Bearer ${AI_API_KEY}`, `AbortSignal.timeout(2500)` (a Morse letter takes over a second to key, so 2.5 s is still in time), `temperature: 0.3`, `max_tokens: 120`, and the prompt from `buildMessages(text)`.
-4. `cleanResponse(raw, prefix)` removes any `<think>` reasoning, extracts the first `{...}` block, parses it, and keeps only valid items:
+3. `fetch(`${AI_BASE_URL}/chat/completions`)` with `Authorization: Bearer ${AI_API_KEY}`, `AbortSignal.timeout(aiTimeoutFor(text))`, `temperature: 0.3`, `max_tokens: 120`, and the prompt from `buildMessages(text)`. The timeout is 2.5 s while a word is half typed (a Morse letter takes over a second to key) and 5 s when the text ends between words (the person is pausing then, and the model sometimes takes over 2.5 s).
+4. `cleanResponse(raw, prefix)` removes any `<think>` reasoning, takes the first complete JSON object (if `max_tokens` cut the reply off while the model wrote extra keys, it keeps the object up to the last complete array), and keeps only valid items:
    - words: match `/^[a-z0-9']{1,40}$/` after lowercasing, start with the current word but are not the current word itself, no duplicates, at most 3
    - phrases: plain text, newlines removed, 1 to 40 characters, at most 2
 5. If fewer than 3 words survive, top up from the fallback. If nothing usable came back, or anything threw, return the fallback with `source: "fallback"` and a `reason`: `not-configured`, `rate-limited`, `timeout`, `network`, `http-<status>` or `unusable-reply`. The reason never contains the text or the key.
 6. Never log the text. Set `Cache-Control: no-store`. Whenever the AI was called, add `Server-Timing: ai;dur=<ms>;desc="<AI_MODEL>"` so slowness can be diagnosed from the outside.
 
-`AI_MODEL` must be a model that answers without thinking first: a reasoning model spends `max_tokens` on its thinking and returns no answer. On Nebius Token Factory, `meta-models/muse-spark-open` answered in 0.6–1.1 s with good words in tests on 2026-11-30. `Qwen/Qwen3-30B-A3B-Instruct-2507` gave good words too, but often took 4–7 s and timed out.
+`AI_MODEL` must leave room for the answer inside `max_tokens`: `nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B` spent all 120 tokens thinking and returned nothing. On Nebius Token Factory, `meta-models/muse-spark-open` answered in 0.6–1.5 s with good words in tests on 2026-11-30 and 2026-12-01. It also thinks: Nebius gives it about two thirds of `max_tokens` for that (81 of 120), and it can't be turned off (`reasoning_effort` accepts only low to xhigh, and `enable_thinking: false` is ignored). So `max_tokens` stays at 120; at 60 the JSON was cut off. `Qwen/Qwen3-30B-A3B-Instruct-2507` gave good words too, but often took 4–7 s and timed out.
 
 ### Prompt (`buildMessages`)
 
-System message: "You help a person who types very slowly using Morse code (an AAC user). Given their text, return JSON only: {\"words\": [3 likely whole words that start with the last, unfinished word], \"phrases\": [2 short phrases, under 6 words, that could come next]}. Lowercase. No explanations." User message: the text.
+There are two system messages, chosen by `wantsNextWord(text)` (the current word is empty: the text is empty or ends in a space or new line). User message: the text.
+
+- Half-typed word: "You help a person who types very slowly using Morse code (an AAC user). Given their text, return JSON only: {\"words\": [3 likely whole words that start with the last, unfinished word], \"phrases\": [2 short phrases, under 6 words, that could come next]}. Lowercase. No explanations."
+- Next word: "You help a person who types very slowly using Morse code (an AAC user). Their text ends with a finished word. Return JSON only: {\"words\": [3 likely next words], \"phrases\": [2 short phrases, under 6 words, that could come next]}. Lowercase. No explanations." With the first message only, text ending in a space got the last word repeated ("i need " gave need, needed, needs).
 
 ### Fallback (`fallbackSuggest(text)`)
 

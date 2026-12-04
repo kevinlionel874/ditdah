@@ -1,7 +1,18 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FALLBACK_WORDS } from "@/lib/fallback-words";
-import { buildMessages, cleanResponse, fallbackSuggest, fallbackWords, stripReasoning } from "@/lib/suggest-core";
+import {
+  AI_TIMEOUT_MS,
+  NEXT_WORD_TIMEOUT_MS,
+  aiTimeoutFor,
+  buildMessages,
+  cleanResponse,
+  fallbackSuggest,
+  fallbackWords,
+  firstJsonObject,
+  stripReasoning,
+  wantsNextWord,
+} from "@/lib/suggest-core";
 
 describe("FALLBACK_WORDS", () => {
   it("has about 1,000 unique lowercase words that are valid suggestions", () => {
@@ -17,6 +28,56 @@ describe("buildMessages", () => {
     expect(m).toHaveLength(2);
     expect(m[0].role).toBe("system");
     expect(m[1]).toEqual({ role: "user", content: "i need w" });
+  });
+
+  it("asks to complete the half-typed word mid-word", () => {
+    expect(buildMessages("i need w")[0].content).toContain("start with the last, unfinished word");
+  });
+
+  it("asks for the next word when the text ends between words", () => {
+    for (const text of ["i need ", "", "hello\n"]) {
+      const system = buildMessages(text)[0].content;
+      expect(system).toContain("3 likely next words");
+      expect(system).not.toContain("unfinished word");
+    }
+  });
+});
+
+describe("wantsNextWord and aiTimeoutFor", () => {
+  it("waits longer when the next word is wanted", () => {
+    expect(wantsNextWord("i need ")).toBe(true);
+    expect(wantsNextWord("")).toBe(true);
+    expect(wantsNextWord("i need w")).toBe(false);
+    expect(aiTimeoutFor("i need ")).toBe(NEXT_WORD_TIMEOUT_MS);
+    expect(aiTimeoutFor("i need w")).toBe(AI_TIMEOUT_MS);
+    expect(NEXT_WORD_TIMEOUT_MS).toBeGreaterThan(AI_TIMEOUT_MS);
+  });
+});
+
+describe("firstJsonObject", () => {
+  it("takes the first complete object, ignoring text and a second object after it", () => {
+    expect(firstJsonObject('ok {"words":["a"]} and {"words":["b"]} done')).toEqual({ words: ["a"] });
+  });
+
+  it("skips a brace in prose that isn't JSON", () => {
+    expect(firstJsonObject('use {this}: {"words":["a"]}')).toEqual({ words: ["a"] });
+  });
+
+  it("ignores braces inside strings", () => {
+    expect(firstJsonObject('{"phrases":["a } b", "c { d"]}')).toEqual({ phrases: ["a } b", "c { d"] });
+  });
+
+  it("keeps the complete part of a reply that max_tokens cut off while it wrote extra keys", () => {
+    // A real reply for "can you " from meta-models/muse-spark-open.
+    const raw = '{"words": ["please", "possibly", "perhaps"], "phrases": ["help me with", "tell me more"], "words": ["';
+    expect(firstJsonObject(raw)).toEqual({
+      words: ["please", "possibly", "perhaps"],
+      phrases: ["help me with", "tell me more"],
+    });
+  });
+
+  it("returns null when there is no object", () => {
+    for (const raw of ["", "no json", "[1,2]", "{bad", '{"words": ["a"']) expect(firstJsonObject(raw)).toBeNull();
   });
 });
 

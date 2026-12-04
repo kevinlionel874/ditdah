@@ -70,7 +70,7 @@ The people using the Studio may have very limited movement, so every action must
 
 1. The service SHALL be a server route at `POST /api/suggest` that takes `{ "text": string }` and returns `{ "words": string[], "phrases": string[], "source": "ai" | "fallback" }`.
 2. The service SHALL call an OpenAI-compatible chat completions API using `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` from environment variables, and SHALL never send the key to the browser.
-3. IF the AI call fails, returns something that isn't the expected JSON, or takes longer than 1.5 seconds THEN the service SHALL answer from a built-in list of common words and phrases with `"source": "fallback"`.
+3. IF the AI call fails, returns something that isn't the expected JSON, or takes longer than 2.5 seconds while a word is half typed (5 seconds when the text ends between words) THEN the service SHALL answer from a built-in list of common words and phrases with `"source": "fallback"`.
 4. IF the environment variables are missing THEN the service SHALL always use the fallback, so that the Studio runs locally with no key.
 5. The service SHALL reject text longer than 500 characters with status 400.
 6. The service SHALL NOT log or store the text it receives.

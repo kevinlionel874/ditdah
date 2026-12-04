@@ -1,6 +1,7 @@
 import {
   AI_CALLS_PER_MINUTE,
   MAX_WORDS,
+  aiTimeoutFor,
   buildMessages,
   cleanResponse,
   fallbackSuggest,
@@ -11,8 +12,6 @@ import { createRateLimiter } from "@/lib/rate-limit";
 import { currentWord } from "@/lib/text-edit";
 
 const MAX_TEXT_LENGTH = 500;
-// A Morse letter takes over a second to key, so a suggestion that takes 2.5 s still arrives in time.
-const AI_TIMEOUT_MS = 2500;
 const HEADERS = { "Cache-Control": "no-store" };
 
 /**
@@ -80,7 +79,8 @@ async function askAi(
         temperature: 0.3,
         max_tokens: 120,
       }),
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      // 2.5 s mid-word, 5 s when the next word is wanted (see aiTimeoutFor).
+      signal: AbortSignal.timeout(aiTimeoutFor(text)),
       cache: "no-store",
     });
   } catch (error) {

@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fallbackSuggest } from "./suggest-core";
 import type { Suggestions } from "./suggest-core";
-import { DEBOUNCE_MS, LruCache, isSuggestions, lastChars } from "./suggestion-logic";
+import { DEBOUNCE_MS, LruCache, isAiResult, isSuggestions, lastChars } from "./suggestion-logic";
 
 /**
  * Suggestions for `text`: waits for 300 ms without changes, asks /api/suggest,
- * cancels the previous request, remembers recent results, and falls back to the
- * built-in lists in the browser on any error.
+ * cancels the previous request, remembers recent AI results, and falls back to the
+ * built-in lists in the browser on any error. Built-in answers are shown but not
+ * remembered, so coming back to the same text asks the AI again.
  */
 export function useSuggestions(text: string): Suggestions {
   const cacheRef = useRef(new LruCache<Suggestions>());
@@ -35,11 +36,11 @@ export function useSuggestions(text: string): Suggestions {
         const body: unknown = await res.json();
         if (!isSuggestions(body)) throw new Error("bad body");
         value = { words: body.words, phrases: body.phrases };
+        if (isAiResult(body)) cacheRef.current.set(key, value);
       } catch {
         if (controller.signal.aborted) return;
         value = fallbackSuggest(key);
       }
-      cacheRef.current.set(key, value);
       setResult({ key, value });
     }, DEBOUNCE_MS);
     return () => {

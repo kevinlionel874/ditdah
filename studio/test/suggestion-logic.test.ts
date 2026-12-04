@@ -5,9 +5,20 @@ import {
   acceptWithSavings,
   firstSuggestion,
   flattenSuggestions,
+  isAiResult,
   isSuggestions,
   lastChars,
 } from "@/lib/suggestion-logic";
+
+describe("isAiResult", () => {
+  it("is true only for answers the AI gave, so built-in answers are not remembered", () => {
+    expect(isAiResult({ words: [], phrases: [], source: "ai" })).toBe(true);
+    expect(isAiResult({ words: [], phrases: [], source: "fallback", reason: "timeout" })).toBe(false);
+    expect(isAiResult({ words: [], phrases: [] })).toBe(false);
+    expect(isAiResult(null)).toBe(false);
+    expect(isAiResult("ai")).toBe(false);
+  });
+});
 
 describe("suggestion-logic", () => {
   it("lastChars keeps at most the last 300 characters", () => {
